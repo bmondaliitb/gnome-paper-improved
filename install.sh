@@ -1,20 +1,21 @@
 #!/bin/bash
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-src="$HOME/.local/src/papers-bold"
-lib="$HOME/.local/lib/papers-bold"
-bin="$HOME/.local/bin"
-apps="$HOME/.local/share/applications"
-config="${XDG_CONFIG_HOME:-$HOME/.config}/papers-bold"
+app=papers
 reuse=false
 weight=''
 
 usage() {
-    echo 'Usage: ./install.sh [--weight 0..256] [--reuse-existing]'
+    echo 'Usage: ./install.sh [--app papers|atril] [--weight 0..256] [--reuse-existing]'
     echo 'Default weight: saved setting, or 24 on first installation.'
 }
 while [[ $# -gt 0 ]]; do
     case "$1" in
+    --app)
+        [[ $# -ge 2 && ( "$2" == papers || "$2" == atril ) ]] || { usage >&2; exit 2; }
+        app=$2
+        shift 2
+        ;;
     --weight)
         [[ $# -ge 2 ]] || { usage >&2; exit 2; }
         weight=$2
@@ -32,6 +33,22 @@ while [[ $# -gt 0 ]]; do
     *) usage >&2; exit 2 ;;
     esac
 done
+src="$HOME/.local/src/$app-bold"
+lib="$HOME/.local/lib/$app-bold"
+bin="$HOME/.local/bin"
+apps="$HOME/.local/share/applications"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/$app-bold"
+if [[ "$app" == atril ]]; then
+    app_name=Atril
+    launcher_name='Atril — Enhanced Text'
+    icon=atril
+    categories='GTK;Office;Viewer;'
+else
+    app_name=Papers
+    launcher_name='Document Viewer — Enhanced Text'
+    icon=org.gnome.Papers
+    categories='GNOME;GTK;Office;Viewer;'
+fi
 if [[ -z "$weight" ]]; then
     weight=24
     if [[ -f "$config/weight" ]]; then
@@ -56,7 +73,7 @@ else
             fi
         fi
 fi
-[[ -x /usr/bin/papers ]] || { echo '/usr/bin/papers is missing.' >&2; exit 1; }
+[[ -x "/usr/bin/$app" ]] || { echo "/usr/bin/$app is missing." >&2; exit 1; }
 mkdir -p "$src" "$lib" "$bin" "$apps" "$config"
 if [[ "$reuse" == false ]]; then
     build=$(mktemp -d)
@@ -67,30 +84,30 @@ if [[ "$reuse" == false ]]; then
     install -m 755 "$build/ft-pdf-bold.so" "$lib/ft-pdf-bold.so"
 fi
 install -m 644 "$repo/ft-pdf-bold.c" "$src/ft-pdf-bold.c"
-install -m 755 "$repo/papers-bold" "$bin/papers-bold"
+install -m 755 "$repo/$app-bold" "$bin/$app-bold"
 printf '%s\n' "$weight" > "$config/weight"
 # Escape characters special inside a quoted Desktop Entry Exec argument.
-exec_path="$bin/papers-bold"
+exec_path="$bin/$app-bold"
 exec_path=${exec_path//\\/\\\\\\\\}
 exec_path=${exec_path//\"/\\\"}
 exec_path=${exec_path//\$/\\\$}
 exec_path=${exec_path//\`/\\\`}
 exec_path=${exec_path//%/%%}
-cat > "$apps/papers-bold.desktop" <<EOF
+cat > "$apps/$app-bold.desktop" <<EOF
 [Desktop Entry]
-Name=Document Viewer — Enhanced Text
+Name=$launcher_name
 Comment=View PDFs with enhanced text rendering
 Exec="$exec_path" %U
-Icon=org.gnome.Papers
+Icon=$icon
 Terminal=false
 Type=Application
 DBusActivatable=false
 MimeType=application/pdf;
-Categories=GNOME;GTK;Office;Viewer;
+Categories=$categories
 StartupNotify=true
 EOF
 if command -v update-desktop-database >/dev/null; then
     update-desktop-database "$apps"
 fi
 echo "Installed with font weight $weight (saved in $config/weight)."
-echo 'Close Papers, then open Document Viewer — Enhanced Text.'
+echo "Close $app_name, then open $launcher_name."

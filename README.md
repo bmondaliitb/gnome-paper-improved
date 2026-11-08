@@ -1,8 +1,42 @@
-# Papers enhanced text
+# Papers and Atril enhanced text
 
 The recovered FreeType shim adds a little weight to outline glyphs loaded by
 Papers. The wrapper applies its environment only to Papers and its children;
 it does not change desktop-wide font settings.
+
+## Atril
+
+The same text darkening is available for native Atril at `/usr/bin/atril`.
+Install the build requirements listed below (use package `atril` instead of
+`papers`), then run:
+
+```bash
+./install.sh --app atril --weight 48
+```
+
+Close all Atril windows and open **Atril — Enhanced Text**, or run:
+
+```bash
+~/.local/bin/atril-bold document.pdf
+PDF_FONT_WEIGHT=64 ~/.local/bin/atril-bold --debug document.pdf
+```
+
+Atril uses its own wrapper, shim installation, and saved weight at
+`~/.config/atril-bold/weight` (or `$XDG_CONFIG_HOME/atril-bold/weight`).
+The weight range, rendering limitations, and debug messages described below
+also apply to Atril. Close Atril between comparisons to avoid process reuse.
+The standard Atril launcher and default PDF association are unchanged.
+
+```bash
+# Change Atril's saved weight without rebuilding:
+./install.sh --app atril --reuse-existing --weight 32
+# Remove only the Atril integration:
+./remove.sh --app atril
+```
+
+Without `--app`, installation and removal still target Papers. The AppArmor
+instructions below describe the observed Papers profile only; they should
+not be applied to Atril without checking its own confinement policy.
 
 ## Requirements
 

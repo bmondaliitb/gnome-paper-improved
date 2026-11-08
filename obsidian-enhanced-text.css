@@ -1,0 +1,15 @@
+/* Obsidian: thicken note glyphs in editing and reading views.
+ * Install in your vault's .obsidian/snippets/ folder, then enable under
+ * Settings > Appearance > CSS snippets.
+ * Increase 0.18px to 0.25px for stronger darkening; use 0px to disable.
+ * This adds a thin outline in the text's own color, independently of
+ * installed font weights. It changes apparent thickness, not resolution.
+ */
+body {
+  --enhanced-note-stroke: 0.18px;
+}
+
+.markdown-source-view.mod-cm6 .cm-content,
+.markdown-preview-view {
+  -webkit-text-stroke: var(--enhanced-note-stroke) currentColor;
+}

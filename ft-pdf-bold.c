@@ -4,7 +4,7 @@
  * Small LD_PRELOAD shim for FreeType that slightly emboldens outline glyphs
  * after FT_Load_Glyph() has loaded them.
  *
- * Intended to be used only for Papers via a wrapper such as:
+ * Intended to be used for Papers or Atril via a wrapper such as:
  *
  *   PDF_FONT_WEIGHT=24 \
  *   LD_PRELOAD="$HOME/.local/lib/papers-bold/ft-pdf-bold.so" \
@@ -57,14 +57,14 @@ shim_loaded(void)
     const char *debug = getenv("PDF_FONT_DEBUG");
     debug_enabled = debug != NULL && *debug != '\0' && *debug != '0';
     if (debug_enabled)
-        fprintf(stderr, "papers-bold: shim loaded (pid=%ld)\n", (long)getpid());
+        fprintf(stderr, "ft-pdf-bold: shim loaded (pid=%ld)\n", (long)getpid());
 }
 
 __attribute__((destructor)) static void
 shim_unloaded(void)
 {
     if (debug_enabled)
-        fprintf(stderr, "papers-bold: pid=%ld loaded=%lu emboldened=%lu\n",
+        fprintf(stderr, "ft-pdf-bold: pid=%ld loaded=%lu emboldened=%lu\n",
                 (long)getpid(), atomic_load(&loaded_glyphs),
                 atomic_load(&emboldened_glyphs));
 }
@@ -126,7 +126,7 @@ FT_Load_Glyph(FT_Face face, FT_UInt glyph_index, FT_Int32 load_flags)
 
     FT_Pos strength = get_embolden_strength();
     if (debug_enabled && atomic_fetch_add(&loaded_glyphs, 1) == 0)
-        fprintf(stderr, "papers-bold: glyph hook reached (weight=%ld flags=0x%lx)\n",
+        fprintf(stderr, "ft-pdf-bold: glyph hook reached (weight=%ld flags=0x%lx)\n",
                 (long)strength, (unsigned long)load_flags);
 
     /* Unscaled outlines use font units, not the pixel units of our setting.
@@ -161,7 +161,7 @@ FT_Load_Glyph(FT_Face face, FT_UInt glyph_index, FT_Int32 load_flags)
         FT_Error bold_error = FT_Outline_EmboldenXY(&slot->outline, strength, strength);
         if (bold_error == FT_Err_Ok && debug_enabled &&
             atomic_fetch_add(&emboldened_glyphs, 1) == 0)
-            fprintf(stderr, "papers-bold: outline emboldened (weight=%ld)\n",
+            fprintf(stderr, "ft-pdf-bold: outline emboldened (weight=%ld)\n",
                     (long)strength);
     }
 
