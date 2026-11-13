@@ -6,13 +6,13 @@ reuse=false
 weight=''
 
 usage() {
-    echo 'Usage: ./install.sh [--app papers|atril] [--weight 0..256] [--reuse-existing]'
+    echo 'Usage: ./install.sh [--app papers|atril|okular] [--weight 0..256] [--reuse-existing]'
     echo 'Default weight: saved setting, or 24 on first installation.'
 }
 while [[ $# -gt 0 ]]; do
     case "$1" in
     --app)
-        [[ $# -ge 2 && ( "$2" == papers || "$2" == atril ) ]] || { usage >&2; exit 2; }
+        [[ $# -ge 2 && ( "$2" == papers || "$2" == atril || "$2" == okular ) ]] || { usage >&2; exit 2; }
         app=$2
         shift 2
         ;;
@@ -43,6 +43,11 @@ if [[ "$app" == atril ]]; then
     launcher_name='Atril — Enhanced Text'
     icon=atril
     categories='GTK;Office;Viewer;'
+elif [[ "$app" == okular ]]; then
+    app_name=Okular
+    launcher_name='Okular — Enhanced Text'
+    icon=okular
+    categories='Qt;KDE;Office;Viewer;'
 else
     app_name=Papers
     launcher_name='Document Viewer — Enhanced Text'

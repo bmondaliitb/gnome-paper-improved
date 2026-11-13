@@ -4,7 +4,7 @@
  * Small LD_PRELOAD shim for FreeType that slightly emboldens outline glyphs
  * after FT_Load_Glyph() has loaded them.
  *
- * Intended to be used for Papers or Atril via a wrapper such as:
+ * Intended to be used for Papers, Atril, or Okular via a wrapper such as:
  *
  *   PDF_FONT_WEIGHT=24 \
  *   LD_PRELOAD="$HOME/.local/lib/papers-bold/ft-pdf-bold.so" \

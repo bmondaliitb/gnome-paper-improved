@@ -1,7 +1,8 @@
-# Papers and Atril enhanced text
+# Papers, Atril, and Okular enhanced text
 
 The recovered FreeType shim adds a little weight to outline glyphs loaded by
-Papers. The wrapper applies its environment only to Papers and its children;
+Papers, Atril, or Okular. Each wrapper applies its environment only to its
+reader and its children;
 it does not change desktop-wide font settings.
 
 ## Atril
@@ -38,13 +39,50 @@ Without `--app`, installation and removal still target Papers. The AppArmor
 instructions below describe the observed Papers profile only; they should
 not be applied to Atril without checking its own confinement policy.
 
+## Okular on KDE
+
+For native Okular installed at `/usr/bin/okular`, install the build requirements
+below (use package `okular` instead of `papers`), then run:
+
+```bash
+./install.sh --app okular --weight 48
+```
+
+Close all Okular windows, then open **Okular — Enhanced Text** from the KDE
+application launcher, or run:
+
+```bash
+~/.local/bin/okular-bold document.pdf
+PDF_FONT_WEIGHT=64 ~/.local/bin/okular-bold --debug document.pdf
+```
+
+Okular has its own wrapper, shim installation, and saved weight in
+`~/.config/okular-bold/weight` (or `$XDG_CONFIG_HOME/okular-bold/weight`).
+The same 0–256 weight range and rendering limitations apply: scanned PDF
+images and bitmap glyphs are unaffected. Close Okular between comparisons
+so an existing process cannot reuse the previous settings. The standard
+launcher and default PDF association are unchanged. Flatpak and Snap
+installations are not supported by this wrapper.
+
+```bash
+# Change only Okular's saved weight:
+./install.sh --app okular --reuse-existing --weight 32
+# Remove only the Okular integration:
+./remove.sh --app okular
+```
+
+Use the debug messages to check shim loading and glyph hooks; they can also
+reflect UI text, so compare actual PDF text visually. The Papers-specific
+AppArmor exception below should not be applied to Okular without checking
+its own confinement policy. Omitting `--app` still targets Papers.
+
 ## Requirements
 
 - Native Linux Papers installed at `/usr/bin/papers`. This wrapper does not
   launch Flatpak or Snap installations.
 - Bash and the FreeType runtime library.
 - To build: GCC, pkg-config, and FreeType development headers.
-- GNOME or another desktop that supports `.desktop` launchers.
+- GNOME, KDE Plasma, or another desktop that supports `.desktop` launchers.
 - If Papers is confined by AppArmor: permission to map the shim, as described
   in the AppArmor section below. This was required on Ubuntu 26.04 with
   Papers 50.2, and the user confirmed rendering works after adding it.

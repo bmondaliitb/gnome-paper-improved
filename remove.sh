@@ -2,10 +2,10 @@
 set -euo pipefail
 
 app=papers
-if [[ $# -eq 2 && "$1" == --app && ( "$2" == papers || "$2" == atril ) ]]; then
+if [[ $# -eq 2 && "$1" == --app && ( "$2" == papers || "$2" == atril || "$2" == okular ) ]]; then
     app=$2
 elif [[ $# -ne 0 ]]; then
-    echo 'Usage: ./remove.sh [--app papers|atril]' >&2
+    echo 'Usage: ./remove.sh [--app papers|atril|okular]' >&2
     exit 2
 fi
 : "${HOME:?HOME must be set}"
