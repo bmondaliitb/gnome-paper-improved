@@ -180,7 +180,32 @@ On this machine, the kernel log confirmed `apparmor="DENIED"`,
 `operation="file_mmap"`, `profile="/usr/bin/papers"`, and `denied_mask="m"`
 for the installed shim. This prevents all emboldening, regardless of weight.
 
+This was also confirmed with Papers 51.0: the wrapper and shim were installed,
+the saved weight was 64, and the standalone rendering tests passed, but the
+local AppArmor override file was empty. The debug launch reported:
+
+```text
+ERROR: ld.so: object '/home/bmondal/.local/lib/papers-bold/ft-pdf-bold.so' from LD_PRELOAD cannot be preloaded (failed to map segment from shared object): ignored.
+```
+
+Check shim loading without opening a document, then inspect the kernel log:
+
+```bash
+~/.local/bin/papers-bold --debug --version
+journalctl -k --no-pager -g 'ft-pdf-bold.so' -n 10
+```
+
+Close any running Papers process before using `--debug`. A matching AppArmor
+`file_mmap` denial confirms this cause; reinstalling or increasing the weight
+will not resolve it.
+
 The fix requires an administrator change outside the user-local installation.
+Open the local override file:
+
+```bash
+sudoedit /etc/apparmor.d/local/usr.bin.papers
+```
+
 Add this exact rule for this account to `/etc/apparmor.d/local/usr.bin.papers`:
 
 ```text
@@ -207,7 +232,10 @@ by the enhanced wrapper. `install.sh` and `remove.sh` do not edit system
 security policy. To undo the exception, remove just the rule above from the
 local file and reload the profile with the same command.
 
-After the change, close Papers and retry the `--debug` command above.
+After the change, close Papers and retry the `--debug --version` command above.
+It should report `shim loaded` without the loader error. Then open
+**Document Viewer — Enhanced Text** and check a PDF, or use `--debug` with a
+PDF path to check for `glyph hook reached` and `outline emboldened` messages.
 
 To test the emboldening code independently of the desktop session:
 
